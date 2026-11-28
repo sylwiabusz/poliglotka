@@ -17,7 +17,7 @@ Bez AI, bez kont, bez reklam. Wszystkie dane zostają na urządzeniu (localStora
 ## Publikacja na GitHub Pages (za darmo)
 1. Załóż konto na github.com (jeśli go nie masz).
 2. Kliknij **New repository**, nazwij je np. `poliglotka` i wybierz **Public**. Darmowe Pages na koncie prywatnym wymaga publicznego repo. Kod nie zawiera Twoich danych, bo te zostają w telefonie.
-3. W repo kliknij **Add file → Upload files** i przeciągnij **zawartość** folderu `poliglotka` (index.html, styles.css, sw.js, manifest.webmanifest, folder `js`, folder `icons`). Kliknij **Commit changes**.
+3. W repo kliknij **Add file → Upload files** i przeciągnij **zawartość** folderu `poliglotka` (wszystkie pliki .html, .css, .js, .png i manifest.webmanifest; puste foldery `js` i `icons` pomiń). Kliknij **Commit changes**.
 4. **Settings → Pages → Branch: main / (root) → Save**. Po 1–2 minutach apka będzie pod adresem `https://<twoj-login>.github.io/poliglotka/`.
 
 ## Instalacja na iPhonie

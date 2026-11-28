@@ -84,6 +84,7 @@
   function render() {
     Speech.stop(); stopReading();
     const [name, arg] = (location.hash.replace(/^#\/?/, '') || 'dzis').split('/');
+    updatePill();
     if (!db().langs.length && name !== 'ustawienia') return viewWelcome();
     const fn = routes[name] || viewToday;
     document.body.classList.toggle('in-session', name === 'sesja');
