@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Poliglotka</title>
-<meta name="description" content="Nauka języków: powtórki FSRS, słuchanie, wymowa, czytanie i gramatyka.">
-<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Angielski od zera: krótkie lekcje ze scenkami, mini-gry i powtórki FSRS.">
+<meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,28 +17,19 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <button class="lang-pill" id="langPill" aria-label="Zmień język nauki"></button>
-  <h1 id="viewTitle">Dziś</h1>
-  <button class="icon-btn" id="settingsBtn" aria-label="Ustawienia">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="stroke"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-  </button>
-</header>
-
 <main id="view" tabindex="-1"></main>
 
 <nav class="tabbar" aria-label="Nawigacja">
-  <a href="#/dzis" data-tab="dzis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg><span>Dziś</span></a>
-  <a href="#/talie" data-tab="talie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg><span>Talie</span></a>
-  <a href="#/czytaj" data-tab="czytaj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg><span>Czytaj</span></a>
-  <a href="#/gramatyka" data-tab="gramatyka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 10 4h1l6 16M6.5 14h8"/><path d="M18 9l2 2 3-4"/></svg><span>Gramatyka</span></a>
-  <a href="#/statystyki" data-tab="statystyki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Postępy</span></a>
+  <a href="#/nauka" data-tab="nauka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Nauka</span></a>
+  <a href="#/cwicz" data-tab="cwicz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.5" r="1"/></svg><span>Ćwicz</span></a>
+  <a href="#/slowka" data-tab="slowka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Słówka</span></a>
+  <a href="#/profil" data-tab="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Profil</span></a>
 </nav>
 
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="content.js"></script>
+<script src="course-en.js"></script>
 <script src="srs.js"></script>
 <script src="store.js"></script>
 <script src="speech.js"></script>

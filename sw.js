@@ -1,8 +1,8 @@
 /* Offline cache. Bump VERSION after changing any file so phones pick up the update. */
-const VERSION = 'poliglotka-v3';
+const VERSION = 'poliglotka-v4';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './content.js', './srs.js', './store.js', './speech.js', './text.js', './app.js',
+  './course-en.js', './srs.js', './store.js', './speech.js', './text.js', './app.js',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {
