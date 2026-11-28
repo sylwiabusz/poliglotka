@@ -2,8 +2,11 @@
 
 Apka do nauki angielskiego od zera, z objaśnieniami po polsku. Działa w Safari na iPhonie. Po dodaniu do ekranu początkowego wygląda jak zwykła aplikacja i działa offline. Nie ma w niej AI, kont ani reklam. Postęp zostaje na urządzeniu.
 
+## Leon
+Przewodnikiem jest Leon, kremowy golden retriever (rysunek wektorowy w `leon.js`, bez zewnętrznych obrazków). Opowiada historię swojej pani Sylwii, zapowiada scenki i odzywa się w ważnych momentach: na start, przy pierwszym ćwiczeniu nowego typu, przy serii 5 dobrych odpowiedzi, na koniec lekcji i rozdziału. Drzemie, gdy dawno Cię nie było.
+
 ## Jak uczy
-- **Ścieżka z historią.** Ola przeprowadza się do Londynu. Kurs ma 12 rozdziałów i 48 lekcji: od „Hello” do czasu przeszłego i planów. Następna lekcja jest zawsze jedna, wyraźnie oznaczona przyciskiem START.
+- **Ścieżka z historią.** Sylwia przeprowadza się do Londynu razem z Leonem. Kurs ma 12 rozdziałów i 48 lekcji: od „Hello” do czasu przeszłego i planów. Następna lekcja jest zawsze jedna, wyraźnie oznaczona przyciskiem START.
 - **Lekcja trwa 3–5 minut:**
   1. scenka (dialog z lektorem),
   2. nowe słowa,

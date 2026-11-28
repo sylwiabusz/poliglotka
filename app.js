@@ -93,7 +93,9 @@
   const learnedWords = () => LESSONS.filter(isDone).flatMap(l => l.W.map(w => Object.assign({ lesson: l }, w)));
   const learnedSents = () => LESSONS.filter(isDone).flatMap(l => l.S.map(s => Object.assign({ lesson: l }, s)));
   const wid = (l, i) => l.id + 'w' + i, sid = (l, i) => l.id + 's' + i;
-  const cast = who => COURSE.cast[who] || '🙂';
+  const cast = who => { const c = COURSE.cast[who] || [who[0], '#E6E1D6', '#4F4A3E']; return h('span', { class: 'avatar', style: `background:${c[1]};color:${c[2]}` }, c[0]); };
+  const isHero = who => who === COURSE.hero;
+  const leonSays = (mood, text, size) => h('div', { class: 'leon-says' }, Leon.el(mood, size || 56), h('div', { class: 'leon-bubble' }, text));
   const voiceFor = (who, scene) => { const order = [...new Set(scene.map(x => x.who))]; return order.indexOf(who) + 1; };
 
   /* ---------- router ---------- */
@@ -124,19 +126,18 @@
     const draw = () => {
       box.replaceChildren();
       if (step === 0) {
-        box.append(h('div', { class: 'onb-hero' }, '💂'), h('h1', null, 'Angielski od zera'),
-          h('p', { class: 'lead' }, 'Poznaj Olę. Właśnie przeprowadza się do Londynu i będzie uczyć się razem z Tobą – w prawdziwych sytuacjach: na lotnisku, w kawiarni, w pracy.'),
-          h('div', { class: 'onb-cast' }, '👩🏻', '🧑🏼', '👩🏽', '🧔🏾'),
+        box.append(Leon.el('toy', 170), h('h1', null, 'Cześć, jestem Leon!'),
+          h('div', { class: 'bubble-leon' }, 'Moja pani Sylwia przeprowadza się do Londynu, a ja jadę z nią. Chodź z nami – nauczę Cię angielskiego od zera, krok po kroku: na lotnisku, w kawiarni, w pracy.'),
           h('button', { class: 'btn primary block big', onclick: () => { sfx.tap(); step = 1; draw(); } }, 'Zaczynamy'));
       } else if (step === 1) {
-        box.append(h('h2', null, 'Ile czasu dziennie?'), h('p', { class: 'muted' }, 'Lepiej codziennie po trochu niż raz w tygodniu dużo. Zmienisz to później.'),
+        box.append(Leon.el('tilt', 110), h('h2', null, 'Ile czasu dziennie?'), h('p', { class: 'muted' }, 'Lepiej codziennie po trochu niż raz w tygodniu dużo – jak spacery. Zmienisz to później.'),
           h('div', { class: 'choices' }, goals.map(([xp, t, d]) => h('button', { class: 'choice goal' + (S().goalXp === xp ? ' sel' : ''), onclick: e => { S().goalXp = xp; Store.save(); box.querySelectorAll('.goal').forEach(b => b.classList.remove('sel')); e.currentTarget.classList.add('sel'); sfx.tap(); } },
             h('b', null, t), h('span', { class: 'muted' }, d)))),
           h('button', { class: 'btn primary block big', onclick: () => { step = 2; draw(); } }, 'Dalej'));
       } else {
-        box.append(h('h2', null, 'Jak to działa'),
+        box.append(Leon.el('happy', 96), h('h2', null, 'Jak to działa'),
           h('ol', { class: 'how' },
-            h('li', null, h('span', null, '🎬'), h('div', null, h('b', null, 'Scenka'), h('br'), 'Każda lekcja zaczyna się krótką rozmową z życia.')),
+            h('li', null, h('span', null, '🎬'), h('div', null, h('b', null, 'Scenka'), h('br'), 'Opowiadam, co się dzieje, a Ty słuchasz krótkiej rozmowy z życia.')),
             h('li', null, h('span', null, '🧩'), h('div', null, h('b', null, 'Ćwiczenia jak gra'), h('br'), 'Dotykasz, dopasowujesz, układasz zdania. Bez stresu – błędy wracają, aż je opanujesz.')),
             h('li', null, h('span', null, '🔁'), h('div', null, h('b', null, 'Powtórki'), h('br'), 'Apka sama przypomni słówka dokładnie wtedy, gdy zaczynasz je zapominać.')),
             h('li', null, h('span', null, '🔥'), h('div', null, h('b', null, 'Seria dni'), h('br'), 'Jedna lekcja dziennie wystarczy, by seria rosła.'))),
@@ -148,6 +149,7 @@
   }
 
   /* ---------- home / path ---------- */
+  const PAW = '<svg viewBox="0 0 24 24" width="16" height="16"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><circle cx="6" cy="10" r="2.1"/><circle cx="10" cy="6.5" r="2.1"/><circle cx="14" cy="6.5" r="2.1"/><circle cx="18" cy="10" r="2.1"/></svg>';
   function greeting() { const hr = new Date().getHours(); return hr < 12 ? 'Dzień dobry!' : hr < 18 ? 'Cześć!' : 'Dobry wieczór!'; }
   function ring(value, max, label) {
     const R = 22, C = 2 * Math.PI * R, pct = Math.min(1, value / max);
@@ -170,6 +172,14 @@
     const nl = nextLesson();
     const goalDone = t.xp >= S().goalXp;
     $view.append(statsBar());
+
+    // Leon: śpi po przerwie, cieszy się po celu, a zwykle zapowiada rozdział
+    const daysAway = (() => { const keys = Object.keys(db().days).filter(k => db().days[k].xp > 0).sort(); if (!keys.length) return 0; return Math.floor((SRS.startOfDay(Date.now()) - new Date(keys[keys.length - 1] + 'T00:00').getTime()) / SRS.DAY); })();
+    const leonCard = daysAway >= 2 && t.xp === 0
+      ? leonSays('sleep', 'Zzz… Leon drzemie przy drzwiach i czeka na Ciebie. Obudź go jedną krótką lekcją!', 72)
+      : goalDone ? leonSays('toy', pick(['Cel na dziś zrobiony! Przyniosłem zabawkę – możemy bawić się dalej.', 'Hau! Dzisiejszy cel zaliczony. Należy Ci się smaczek!']), 72)
+        : nl ? leonSays('happy', nl.unit.story, 72) : leonSays('toy', 'Przeszliśmy razem cały Londyn! Wracaj do powtórek i gier.', 72);
+    $view.append(h('div', { class: 'leon-card' }, leonCard));
 
     const plan = h('div', { class: 'card today' });
     plan.append(h('div', { class: 'row' }, h('h2', { class: 'grow' }, greeting()), goalDone ? h('span', { class: 'badge ok' }, '🎯 Cel osiągnięty') : null),
@@ -195,7 +205,7 @@
       path.append(h('div', { class: 'unit' + (open ? '' : ' locked'), style: '--c:' + u.color },
         h('div', { class: 'unit-head' }, h('span', { class: 'unit-emoji' }, u.emoji),
           h('div', { class: 'grow' }, h('small', null, 'Rozdział ' + (ui + 1) + ' · ' + done + '/' + ls.length), h('h3', null, u.title))),
-        open ? h('p', { class: 'unit-story' }, u.story) : null));
+        null));
       const nodes = h('div', { class: 'nodes' });
       ls.forEach((l, i) => {
         const st = isDone(l) ? 'done' : unlocked(l) ? 'current' : 'locked';
@@ -203,7 +213,10 @@
         const node = h('button', { class: 'node ' + st, style: '--c:' + u.color + ';--off:' + off, 'aria-label': l.title + (st === 'done' ? ' (ukończona)' : st === 'locked' ? ' (zablokowana)' : ''), onclick: () => tapNode(l, st) },
           st === 'locked' ? icon('lock', 26) : st === 'done' ? h('span', null, l.emoji) : h('span', null, l.emoji),
           st === 'done' && db().lessons[l.id].best === 100 ? h('i', { class: 'crown' }, '👑') : null);
-        nodes.append(h('div', { class: 'node-wrap', style: '--off:' + off }, st === 'current' ? h('div', { class: 'start-tag' }, 'START') : null, node, h('div', { class: 'node-label' }, l.title)));
+        if (i > 0) nodes.append(h('div', { class: 'paws', style: '--off:' + ([0, 1, 0, -1][(i - 1) % 4] + off) / 2, 'aria-hidden': 'true', html: PAW + PAW }));
+        nodes.append(h('div', { class: 'node-wrap', style: '--off:' + off }, st === 'current' ? h('div', { class: 'start-tag' }, 'START') : null, node,
+          st === 'current' ? h('span', { class: 'node-leon' + (off > 0 ? ' left' : '') }, Leon.el('happy', 58)) : null,
+          h('div', { class: 'node-label' }, l.title)));
       });
       path.append(nodes);
     });
@@ -232,7 +245,7 @@
     $view.replaceChildren(
       h('div', { class: 'ptop' },
         h('button', { class: 'icon-btn', 'aria-label': 'Zakończ', onclick: quitPlayer }, icon('x')),
-        h('div', { class: 'progress' }, h('i', { style: 'width:' + pct + '%' })),
+        h('div', { class: 'progress' }, h('i', { style: 'width:' + pct + '%' }), h('span', { class: 'ptoy', style: 'left:' + pct + '%', html: Leon.TOY })),
         p.combo >= 3 ? h('span', { class: 'combo' }, '🔥' + p.combo) : null),
       h('div', { class: 'ex' }, title ? h('div', { class: 'ex-title' }, title) : null, body),
       foot);
@@ -253,7 +266,7 @@
     const key = 'hint:' + text.slice(0, 20);
     if (db()[key]) return; db()[key] = 1; Store.save();
     const ex = $view.querySelector('.ex');
-    if (ex) ex.prepend(h('div', { class: 'coach' }, h('span', null, '👩🏻'), h('div', null, text)));
+    if (ex) ex.prepend(h('div', { class: 'coach' }, Leon.el('happy', 48), h('div', null, text)));
   }
   /* footer for graded answers */
   function footer() { return h('div', { class: 'foot' }); }
@@ -270,9 +283,11 @@
     }
     const f = $view.querySelector('.foot');
     const praise = pick(['Świetnie!', 'Dokładnie!', 'Brawo!', 'Super!', 'Tak jest!', 'Pięknie!']);
-    const comboMsg = ok && [3, 5, 10, 15, 20].includes(p.combo) ? ' 🔥 ' + p.combo + ' z rzędu!' : '';
+    const comboMsg = ok && p.combo === 3 ? ' 🔥 3 z rzędu!' : '';
+    const leonCombo = ok && [5, 10, 15, 20].includes(p.combo);
     f.className = 'foot ' + (ok ? 'ok' : 'bad');
     f.replaceChildren(
+      leonCombo ? leonSays('cheer', pick(['Hau! ' + p.combo + ' dobrych odpowiedzi z rzędu!', 'Merdam ogonem – już ' + p.combo + ' z rzędu!', p.combo + ' z rzędu! Przynoszę zabawkę!']), 52) : null,
       h('div', { class: 'fb' }, h('b', null, ok ? praise + comboMsg : 'Poprawnie:'),
         !ok && correctText ? h('div', { class: 'fb-ans' }, correctText) : null,
         extra ? h('div', { class: 'small' }, extra) : null),
@@ -313,7 +328,7 @@
       const showTr = h('input', { type: 'checkbox', checked: true });
       const addLine = () => {
         const L = lines[shown], sp = voiceFor(L.who, lines);
-        const me = L.who === 'Ola';
+        const me = isHero(L.who);
         box.append(h('div', { class: 'line' + (me ? ' me' : ''), onclick: () => Speech.speak(L.en, LANG, { speaker: sp }) },
           h('div', { class: 'ava' }, cast(L.who), h('small', null, L.who)),
           h('div', { class: 'bubble' }, h('div', { class: 'en' }, L.en), h('div', { class: 'pl' }, L.pl))));
@@ -324,6 +339,7 @@
       };
       const btn = h('button', { class: 'btn primary big block', onclick: () => { if (shown < lines.length) addLine(); else { player.i++; nextStep(); } } }, 'Dalej ▸');
       shell('🎬 Scenka · ' + it.title, h('div', null,
+        it.leon ? leonSays('happy', it.leon, 52) : null,
         h('label', { class: 'tr-toggle small muted' }, showTr, ' pokaż tłumaczenie'), box), h('div', { class: 'foot' }, btn));
       showTr.addEventListener('change', () => box.classList.toggle('no-tr', !showTr.checked));
       addLine();
@@ -480,7 +496,7 @@
     const prevPool = l.idx > 0 ? wordsUpTo(l.idx - 1) : [];
     const items = [];
     const H = { pick: 'Dotknij właściwej odpowiedzi. Po dotknięciu od razu zobaczysz, czy dobrze.', match: 'Łącz w pary: najpierw słowo po angielsku, potem jego znaczenie.', build: 'Dotykaj kafelków w dobrej kolejności. Pomyłkę cofniesz, dotykając kafelka jeszcze raz.', listen: 'Słuchaj uważnie. Żółw 🐢 odtwarza wolniej.', reply: 'Wybierz pasującą odpowiedź w rozmowie.', gap: 'Wybierz słowo, którego brakuje.' };
-    if (l.D.length) items.push({ t: 'scene', lines: l.D, title: l.title, hint: l.idx === 0 ? 'Cześć! Jestem Ola. Najpierw posłuchaj rozmowy – dotknij dymka, by usłyszeć go jeszcze raz.' : null });
+    if (l.D.length) items.push({ t: 'scene', lines: l.D, title: l.title, leon: l.leon });
     l.W.forEach((w, i) => {
       items.push({ t: 'intro', w, hint: l.idx === 0 && i === 0 ? 'Nowe słówko: posłuchaj i zapamiętaj. Dotknij głośnika, żeby usłyszeć jeszcze raz.' : null });
       if (i >= 1) items.push({ t: i % 2 ? 'pick' : 'listen', w: l.W[i - 1], dir: 'en2pl', pool, key: wid(l, i - 1), hint: i === 1 ? H.pick : i === 2 ? H.listen : null });
@@ -529,13 +545,16 @@
     const t = Store.today(), st = Store.streak();
     const goalJust = t.xp >= S().goalXp && t.xp - r.xp < S().goalXp;
     $view.replaceChildren(h('div', { class: 'done' },
-      h('div', { class: 'done-emoji' }, r.unitDone ? '🏆' : r.emoji || '🎉'),
+      h('div', { class: 'done-leon' }, Leon.el(r.unitDone ? 'cheer' : 'toy', 150)),
       h('h1', null, r.unitDone ? 'Rozdział „' + r.unitDone.title + '” ukończony!' : r.title),
+      h('div', { class: 'leon-bubble center' }, r.unitDone
+        ? pick(['Hau hau! Cały rozdział za nami. Idziemy dalej przez Londyn!', 'Rozdział zaliczony! Merdam ogonem tak mocno, że aż kanapa się trzęsie.'])
+        : pick(['Przyniosłem Ci moją ulubioną zabawkę. Należy Ci się!', 'Hau! Kolejna lekcja za nami.', 'Merdam ogonem – świetna robota!', 'Dobra robota! Sylwia byłaby dumna.', 'Jeszcze jedna? Ja zawsze mam ochotę na więcej!'])),
       h('div', { class: 'tiles3' },
         h('div', { class: 'tile3 xp' }, h('small', null, 'XP'), h('b', null, '+' + r.xp)),
         h('div', { class: 'tile3 acc' }, h('small', null, 'Trafność'), h('b', null, r.acc + '%')),
         h('div', { class: 'tile3 tm' }, h('small', null, 'Czas'), h('b', null, Math.max(1, Math.round(r.ms / 60000)) + ' min'))),
-      r.maxCombo >= 5 ? h('p', null, '🔥 Najdłuższa seria poprawnych: ' + r.maxCombo) : null,
+      r.maxCombo >= 5 ? h('p', { class: 'small muted' }, 'Najdłuższa seria poprawnych: ' + r.maxCombo) : null,
       r.firstToday ? h('div', { class: 'streak-pop' }, h('span', null, '🔥'), h('div', null, h('b', null, st + ' ' + plDays(st) + ' z rzędu!'), h('div', { class: 'small' }, st === 1 ? 'Świetny start. Wróć jutro, żeby seria rosła.' : 'Seria rośnie – tak trzymać!'))) : null,
       goalJust ? h('p', { class: 'goal-pop' }, '🎯 Cel dzienny osiągnięty!') : null,
       h('div', { class: 'xpbar' }, h('i', { style: 'width:' + Math.min(100, 100 * t.xp / S().goalXp) + '%' })),
@@ -632,7 +651,7 @@
   }
   function playScene(l) {
     const box = h('div', { class: 'scene' });
-    l.D.forEach(L => box.append(h('div', { class: 'line' + (L.who === 'Ola' ? ' me' : ''), onclick: () => Speech.speak(L.en, LANG, { speaker: voiceFor(L.who, l.D) }) },
+    l.D.forEach(L => box.append(h('div', { class: 'line' + (isHero(L.who) ? ' me' : ''), onclick: () => Speech.speak(L.en, LANG, { speaker: voiceFor(L.who, l.D) }) },
       h('div', { class: 'ava' }, cast(L.who), h('small', null, L.who)), h('div', { class: 'bubble' }, h('div', { class: 'en' }, L.en), h('div', { class: 'pl' }, L.pl)))));
     const tr = h('input', { type: 'checkbox', checked: true }); tr.addEventListener('change', () => box.classList.toggle('no-tr', !tr.checked));
     let playing = false;

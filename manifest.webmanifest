@@ -1,14 +1,14 @@
 {
   "name": "Poliglotka – nauka języków",
   "short_name": "Poliglotka",
-  "description": "Angielski od zera: lekcje ze scenkami, mini-gry i powtórki.",
+  "description": "Angielski od zera z Leonem: lekcje ze scenkami, mini-gry i powtórki.",
   "lang": "pl",
   "start_url": "./#/nauka",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fbf8f2",
-  "theme_color": "#fbf8f2",
+  "background_color": "#fbf5ea",
+  "theme_color": "#fbf5ea",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
